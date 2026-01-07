@@ -1,12 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Jan  7 23:29:02 2026
-
-@author: yosi-b
-"""
-
-# -*- coding: utf-8 -*-
-"""
 בנק המעשים הטובים - אפליקציה משפחתית
 """
 
@@ -228,50 +221,48 @@ st.markdown("""
         border: 1px solid #ef4444;
     }
     
-    /* תפריט תחתון קבוע */
-    .bottom-nav {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: white;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-        display: flex;
-        justify-content: space-around;
-        padding: 0.8rem 0;
-        z-index: 1000;
-        border-top: 1px solid #e9ecef;
+    /* הסתרת כפתורי ניווט רגילים והפיכתם לתפריט תחתון */
+    [data-testid="column"]:has(button[kind="secondary"]) {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        background: white !important;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1) !important;
+        padding: 0.8rem 0.5rem !important;
+        z-index: 1000 !important;
+        border-top: 1px solid #e9ecef !important;
+        display: flex !important;
+        justify-content: space-around !important;
+        margin: 0 !important;
+        width: 100% !important;
     }
     
-    .nav-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        font-size: 0.75rem;
-        color: #6c757d;
-        text-decoration: none;
-        padding: 0.3rem 1rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
+    /* עיצוב כפתורי הניווט */
+    [data-testid="column"]:has(button[kind="secondary"]) button {
+        background: none !important;
+        border: none !important;
+        color: #6c757d !important;
+        font-size: 0.75rem !important;
+        padding: 0.5rem 1rem !important;
+        height: auto !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0.2rem !important;
     }
     
-    .nav-item:hover {
-        color: #4f46e5;
-    }
-    
-    .nav-item.active {
-        color: #4f46e5;
-        font-weight: bold;
-    }
-    
-    .nav-icon {
-        font-size: 1.5rem;
-        margin-bottom: 0.2rem;
+    [data-testid="column"]:has(button[kind="secondary"]) button:hover {
+        color: #4f46e5 !important;
+        background: none !important;
+        transform: none !important;
+        box-shadow: none !important;
     }
     
     /* ריווח לתוכן מעל התפריט */
-    .content-spacing {
-        margin-bottom: 4rem;
+    .content-wrapper {
+        padding-bottom: 6rem;
     }
     
     @media (max-width: 640px) {
@@ -318,6 +309,8 @@ else:
 
 # --- מסך בית ---
 if st.session_state.current_screen == "home":
+    st.markdown('<div class="content-wrapper">', unsafe_allow_html=True)
+    
     st.title(f"👋 שלום {current_username}!")
     
     st.write("")
@@ -364,9 +357,13 @@ if st.session_state.current_screen == "home":
     if st.button("🔄 החלף משתמש", key="switch"):
         st.session_state.current_user = None
         st.rerun()
+    
+    st.markdown('</div>', unsafe_allow_html=True)
 
 # --- מסך מעשים טובים ---
 elif st.session_state.current_screen == "actions":
+    st.markdown('<div class="content-wrapper">', unsafe_allow_html=True)
+    
     st.title("✨ מעשים טובים")
     
     actions = {
@@ -396,9 +393,13 @@ elif st.session_state.current_screen == "actions":
                     st.rerun()
                 else:
                     st.error("שגיאה בשליחה")
+    
+    st.markdown('</div>', unsafe_allow_html=True)
 
 # --- מסך פרסים ---
 elif st.session_state.current_screen == "rewards":
+    st.markdown('<div class="content-wrapper">', unsafe_allow_html=True)
+    
     st.title("🎁 חנות הפרסים")
     
     # הצגת יתרה בראש
@@ -444,41 +445,20 @@ elif st.session_state.current_screen == "rewards":
                 st.caption(f"חסרים {int(cost - current_points)} ⭐")
             
             st.markdown('</div>', unsafe_allow_html=True)
+    
+    st.markdown('</div>', unsafe_allow_html=True)
 
-# תפריט ניווט תחתון
-nav_html = f"""
-<div class="bottom-nav">
-    <div class="nav-item {'active' if st.session_state.current_screen == 'home' else ''}" 
-         onclick="window.parent.postMessage({{type: 'streamlit:setComponentValue', value: 'home'}}, '*')">
-        <div class="nav-icon">🏠</div>
-        <div>בית</div>
-    </div>
-    <div class="nav-item {'active' if st.session_state.current_screen == 'actions' else ''}" 
-         onclick="window.parent.postMessage({{type: 'streamlit:setComponentValue', value: 'actions'}}, '*')">
-        <div class="nav-icon">✨</div>
-        <div>מעשים</div>
-    </div>
-    <div class="nav-item {'active' if st.session_state.current_screen == 'rewards' else ''}" 
-         onclick="window.parent.postMessage({{type: 'streamlit:setComponentValue', value: 'rewards'}}, '*')">
-        <div class="nav-icon">🎁</div>
-        <div>פרסים</div>
-    </div>
-</div>
-"""
-
-# כפתורי ניווט (fallback אם ה-JS לא עובד)
-st.markdown('<div class="content-spacing"></div>', unsafe_allow_html=True)
-
+# כפתורי ניווט תחתון
 col1, col2, col3 = st.columns(3)
 with col1:
-    if st.button("🏠 בית", key="nav_home", use_container_width=True):
+    if st.button("🏠\nבית", key="nav_home", type="secondary", use_container_width=True):
         st.session_state.current_screen = "home"
         st.rerun()
 with col2:
-    if st.button("✨ מעשים", key="nav_actions", use_container_width=True):
+    if st.button("✨\nמעשים_טובים", key="nav_actions", type="secondary", use_container_width=True):
         st.session_state.current_screen = "actions"
         st.rerun()
 with col3:
-    if st.button("🎁 פרסים", key="nav_rewards", use_container_width=True):
+    if st.button("🎁\nפרסים", key="nav_rewards", type="secondary", use_container_width=True):
         st.session_state.current_screen = "rewards"
         st.rerun()
